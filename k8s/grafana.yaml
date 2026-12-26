@@ -1,0 +1,170 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: iot
+data:
+  datasource.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: IoT
+        folder: IoT Analytics
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: iot
+data:
+  performance.json: |
+    {
+      "uid": "iot-performance",
+      "title": "IoT - Performance",
+      "schemaVersion": 39,
+      "refresh": "5s",
+      "time": {"from": "now-15m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "title": "Requests per second",
+          "type": "timeseries",
+          "gridPos": {"x":0,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"sum(rate(iot_http_requests_total[30s]))"}]
+        },
+        {
+          "id": 2,
+          "title": "Average latency (ms)",
+          "type": "timeseries",
+          "gridPos": {"x":12,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"1000 * sum(rate(iot_http_request_duration_seconds_sum[30s])) / sum(rate(iot_http_request_duration_seconds_count[30s]))"}]
+        },
+        {
+          "id": 3,
+          "title": "HTTP errors per second",
+          "type": "timeseries",
+          "gridPos": {"x":0,"y":10,"w":24,"h":8},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"sum(rate(iot_http_requests_total{status=~\"4..|5..\"}[30s])) or vector(0)"}]
+        }
+      ]
+    }
+
+  analytics.json: |
+    {
+      "uid": "iot-analytics",
+      "title": "IoT - Anomaly Analytics",
+      "schemaVersion": 39,
+      "refresh": "5s",
+      "time": {"from": "now-15m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "title": "Anomalies per minute",
+          "type": "timeseries",
+          "gridPos": {"x":0,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"sum(increase(iot_anomalies_total[1m]))"}]
+        },
+        {
+          "id": 2,
+          "title": "Anomaly rate (%)",
+          "type": "timeseries",
+          "gridPos": {"x":12,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"100 * sum(rate(iot_anomalies_total[1m])) / clamp_min(sum(rate(iot_events_total[1m])), 0.001)"}]
+        }
+      ]
+    }
+
+  scaling.json: |
+    {
+      "uid": "iot-scaling",
+      "title": "IoT - Kubernetes Scaling",
+      "schemaVersion": 39,
+      "refresh": "5s",
+      "time": {"from": "now-15m", "to": "now"},
+      "panels": [
+        {
+          "id": 1,
+          "title": "Available Go replicas",
+          "type": "timeseries",
+          "gridPos": {"x":0,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"sum(up{job=\"go-service\"})"}]
+        },
+        {
+          "id": 2,
+          "title": "CPU usage by pod",
+          "type": "timeseries",
+          "gridPos": {"x":12,"y":0,"w":12,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{"refId":"A","expr":"sum by (pod)(rate(process_cpu_seconds_total{job=\"go-service\"}[30s]))","legendFormat":"{{pod}}"}]
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: iot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.6.1
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin"
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: config
+              mountPath: /etc/grafana/provisioning/datasources/datasource.yaml
+              subPath: datasource.yaml
+            - name: config
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+              subPath: dashboards.yaml
+            - name: dashboards
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: config
+          configMap:
+            name: grafana-config
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: iot
+spec:
+  selector:
+    app: grafana
+  ports:
+    - port: 3000

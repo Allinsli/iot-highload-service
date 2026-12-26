@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cache-test
+  namespace: iot
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: apache-bench
+          image: httpd:2.4-alpine
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "=== WITHOUT CACHE ==="
+              ab -k -l -n 10000 -c 10 "http://go-service:8080/analyze?device=bench&cache=off"
+
+              echo "=== WITH CACHE ==="
+              ab -k -l -n 10000 -c 10 "http://go-service:8080/analyze?device=bench"

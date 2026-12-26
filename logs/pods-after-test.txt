@@ -1,0 +1,11 @@
+﻿NAME                            READY   STATUS      RESTARTS   AGE
+alertmanager-84668866c5-bkrjj   1/1     Running     0          53m
+benchmark-6vwcz                 0/1     Completed   0          44m
+cache-test-ftj26                0/1     Completed   0          32m
+go-service-68449ff54f-4lkvq     1/1     Running     0          127m
+go-service-68449ff54f-fsp24     1/1     Running     0          127m
+grafana-5fd8496759-mfxsc        1/1     Running     0          51m
+locust-1000-8bj9k               0/1     Completed   0          15m
+locust-n7csq                    0/1     Completed   0          39m
+prometheus-9d48f8b44-x7gsf      1/1     Running     0          53m
+redis-86cfc6dd66-s5mcd          1/1     Running     0          127m

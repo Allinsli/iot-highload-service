@@ -1,0 +1,110 @@
+﻿=== WITHOUT CACHE ===
+This is ApacheBench, Version 2.3
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://web.archive.org/web/20000304112933/http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking go-service (be patient)
+Completed 1000 requests
+Completed 2000 requests
+Completed 3000 requests
+Completed 4000 requests
+Completed 5000 requests
+Completed 6000 requests
+Completed 7000 requests
+Completed 8000 requests
+Completed 9000 requests
+Completed 10000 requests
+Finished 10000 requests
+
+
+Server Software:        
+Server Hostname:        go-service
+Server Port:            8080
+
+Document Path:          /analyze?device=bench&cache=off
+Document Length:        Variable
+
+Concurrency Level:      10
+Time taken for tests:   4.811 seconds
+Complete requests:      10000
+Failed requests:        0
+Keep-Alive requests:    10000
+Total transferred:      3230000 bytes
+HTML transferred:       1900000 bytes
+Requests per second:    2078.59 [#/sec] (mean)
+Time per request:       4.811 [ms] (mean)
+Time per request:       0.481 [ms] (mean, across all concurrent requests)
+Transfer rate:          655.65 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.0      0       2
+Processing:     0    5  15.9      1      84
+Waiting:        0    5  15.8      1      84
+Total:          0    5  15.9      1      84
+
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      1
+  75%      2
+  80%      2
+  90%      2
+  95%      5
+  98%     77
+  99%     78
+ 100%     84 (longest request)
+=== WITH CACHE ===
+This is ApacheBench, Version 2.3
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://web.archive.org/web/20000304112933/http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking go-service (be patient)
+Completed 1000 requests
+Completed 2000 requests
+Completed 3000 requests
+Completed 4000 requests
+Completed 5000 requests
+Completed 6000 requests
+Completed 7000 requests
+Completed 8000 requests
+Completed 9000 requests
+Completed 10000 requests
+Finished 10000 requests
+
+
+Server Software:        
+Server Hostname:        go-service
+Server Port:            8080
+
+Document Path:          /analyze?device=bench
+Document Length:        Variable
+
+Concurrency Level:      10
+Time taken for tests:   2.795 seconds
+Complete requests:      10000
+Failed requests:        0
+Keep-Alive requests:    10000
+Total transferred:      3230000 bytes
+HTML transferred:       1900000 bytes
+Requests per second:    3577.83 [#/sec] (mean)
+Time per request:       2.795 [ms] (mean)
+Time per request:       0.279 [ms] (mean, across all concurrent requests)
+Transfer rate:          1128.55 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.0      0       1
+Processing:     0    3  12.2      1      81
+Waiting:        0    3  12.2      1      81
+Total:          0    3  12.2      1      81
+
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      1
+  75%      1
+  80%      1
+  90%      1
+  95%      2
+  98%     75
+  99%     77
+ 100%     81 (longest request)
